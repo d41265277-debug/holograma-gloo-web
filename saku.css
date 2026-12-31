@@ -1,0 +1,95 @@
+/* Fondo SAKU MODZ en todo el sitio · acceso, panel del dueño, key maestra y app */
+
+/* ── acceso con key: dejar ver el fondo animado ─────── */
+.gate:before{ background:none !important; }
+.gate:after{ display:none !important; }
+
+/* nombre con degradado animado púrpura → blanco → aqua */
+.gate-brand.dh-name .dh-w{
+  background-image:linear-gradient(90deg,#d9a4ff,#8b00ff,#ffffff,#00eaff,#aaffff,#8b00ff,#d9a4ff);
+  background-size:300% 100%;
+  -webkit-background-clip:text; background-clip:text;
+  color:transparent; -webkit-text-fill-color:transparent;
+  text-shadow:none;
+  filter:drop-shadow(0 0 15px rgba(142,0,255,.55));
+  animation:skShine 8s ease-in-out infinite;
+}
+.gate-brand.dh-name .dh-w2{
+  background-image:linear-gradient(90deg,#aaffff,#00eaff,#ffffff,#b46bff,#e6caff,#00eaff,#aaffff);
+  filter:drop-shadow(0 0 15px rgba(0,214,255,.55));
+  animation-delay:-4s;
+}
+@keyframes skShine{
+  0%{ background-position:0% 50%; }
+  50%{ background-position:100% 50%; }
+  100%{ background-position:0% 50%; }
+}
+
+/* subtítulo X SAKU MODZ */
+.gate-sakusub{
+  margin:10px 0 0;
+  font-family:"site-title","Space Grotesk",sans-serif;
+  font-size:clamp(.8rem,1.7vw,1.05rem);
+  font-weight:700; letter-spacing:.42em; text-transform:uppercase;
+  color:#fff;
+  text-shadow:0 0 12px #00eaff, 0 0 26px #a000ff;
+}
+.gate-line{
+  width:min(210px,60vw); height:2px; margin:18px 0 16px;
+  background:linear-gradient(90deg,transparent,#b000ff,#fff,#00eaff,transparent);
+  box-shadow:0 0 15px #00eaff;
+  animation:skLine 5s ease-in-out infinite alternate;
+}
+@keyframes skLine{
+  from{ opacity:.55; }
+  to{ opacity:1; }
+}
+
+/* ── panel del dueño: fondo a la vista + caja de cristal ── */
+#panel{ background:rgba(3,4,10,.34) !important; }
+.panel-box{
+  background:linear-gradient(180deg, rgba(16,8,34,.74), rgba(4,8,22,.84)) !important;
+  border:1px solid rgba(168,120,255,.30) !important;
+  box-shadow:0 24px 70px rgba(0,0,0,.55), 0 0 46px rgba(120,60,255,.20),
+             inset 0 0 40px rgba(0,223,255,.06) !important;
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+}
+.panel-genbtn{ background:rgba(10,12,30,.62); }
+.panel-genbtn:hover{ background:rgba(40,18,74,.72); border-color:#b06bff; }
+.panel-list{ border-top-color:rgba(150,110,255,.25); }
+.panel-row{ border-bottom-color:rgba(150,110,255,.20); }
+
+/* ── key maestra: mismo fondo + caja de cristal ─────── */
+.master{ background:rgba(3,4,10,.42) !important; }
+.master-box{
+  background:linear-gradient(180deg, rgba(16,8,34,.80), rgba(4,8,22,.86)) !important;
+  border-color:rgba(168,120,255,.32) !important;
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+}
+
+/* ── app: tarjetas un poco más transparentes para que se vean las cintas ── */
+html.dh-app #root .panel{
+  background:linear-gradient(180deg, rgba(7,23,44,.78), rgba(4,14,28,.84));
+}
+html.dh-app #root section[aria-labelledby="modulos-titulo"]{
+  background:linear-gradient(180deg, rgba(7,23,44,.76), rgba(4,14,28,.84));
+}
+html.dh-app #root article.panel{
+  background:linear-gradient(160deg, rgba(12,24,54,.76), rgba(5,15,34,.84)) !important;
+}
+html.dh-app #root #guia{
+  background:linear-gradient(180deg, rgba(7,23,44,.74), rgba(4,14,28,.82));
+}
+
+/* ── barra de sesión y chat: cristal ────────────────── */
+.gh-pie{ background:rgba(6,6,18,.78) !important; border-color:rgba(168,120,255,.32) !important; }
+.chat-box{ background:rgba(6,6,18,.88) !important; }
+
+/* ── selector del input del acceso ──────────────────── */
+.gate-input{ background:rgba(8,8,24,.72); border-color:rgba(168,120,255,.30); }
+.gate-input:focus-visible{ border-color:#00eaff; box-shadow:0 0 0 3px rgba(0,234,255,.16); }
+
+@media (prefers-reduced-motion:reduce){
+  .gate-brand.dh-name .dh-w,
+  .gate-line{ animation:none !important; }
+}
