@@ -1,0 +1,231 @@
+/* Tema azul noche · agua y cristal cian · DYLAN HACK */
+
+:root{
+  --bg:#030914;
+  --surface:#06152b;
+  --surface-2:#0a1e3a;
+  --surface-3:#0f2a4d;
+  --line:rgba(72,196,255,.20);
+  --line-strong:rgba(96,214,255,.38);
+  --fg:#e8f6ff;
+  --fg-2:#b9dcf0;
+  --muted:#7ea7c4;
+  --primary:#39ceff;
+  --primary-ink:#02131f;
+  --primary-soft:rgba(57,206,255,.14);
+  --primary-glow:rgba(57,206,255,.40);
+  --accent:#2f7bff;
+  --danger:#ff7a8a;
+  --ok:#49e3c4;
+
+  /* pantalla de acceso */
+  --g-bg:#030914;
+  --g-surface:#06152b;
+  --g-surface-2:#0a1e3a;
+  --g-surface-3:#0f2a4d;
+  --g-line:rgba(72,196,255,.20);
+  --g-line-strong:rgba(96,214,255,.38);
+  --g-fg:#e8f6ff;
+  --g-fg-2:#b9dcf0;
+  --g-muted:#7ea7c4;
+  --g-primary:#39ceff;
+  --g-primary-ink:#02131f;
+  --g-primary-soft:rgba(57,206,255,.14);
+  --g-danger:#ff7a8a;
+  --g-ok:#49e3c4;
+}
+
+@keyframes dhFlow{
+  from{ background-position:0% 50%; }
+  to{ background-position:200% 50%; }
+}
+
+/* ── fondo base ─────────────────────────────────────── */
+html, body{ background:#030914; }
+
+body:before{
+  content:""; pointer-events:none; position:fixed; inset:0; z-index:0;
+  background:
+    radial-gradient(900px 460px at 82% -12%, rgba(31,124,255,.20), transparent 62%),
+    radial-gradient(760px 440px at 4% 6%, rgba(13,150,220,.18), transparent 64%),
+    radial-gradient(880px 520px at 48% 112%, rgba(57,206,255,.14), transparent 62%),
+    linear-gradient(90deg, rgba(120,210,255,.035) 1px, transparent 1px),
+    linear-gradient(rgba(120,210,255,.035) 1px, transparent 1px);
+  background-size:auto, auto, auto, 48px 48px, 48px 48px;
+}
+
+/* línea de luz arriba (respira, no se mueve de lado a lado) */
+body:after{
+  content:""; position:fixed; top:0; left:0; right:0; height:2px; z-index:9998;
+  pointer-events:none;
+  background:linear-gradient(90deg, transparent, rgba(90,225,255,.75), transparent);
+  box-shadow:0 0 16px rgba(57,206,255,.55);
+  opacity:.8;
+  animation:dhLine 5s ease-in-out infinite alternate;
+}
+@keyframes dhLine{
+  from{ opacity:.45; }
+  to{ opacity:.95; }
+}
+
+/* ── títulos ────────────────────────────────────────── */
+#root h1,
+.panel-title,
+#master .master-title{
+  color:#f2fbff;
+}
+#root h2{
+  color:#eaf7ff;
+}
+#root h1,
+#root h2,
+.gate-brand,
+.panel-title,
+#master .master-title{
+  font-family:"site-title","Space Grotesk",sans-serif;
+  font-weight:700;
+}
+.gate-brand{
+  background-image:linear-gradient(100deg,#ffffff 0%,#c9f0ff 40%,#6fdcff 70%,#2ab4ff 100%);
+  background-size:220% 100%;
+  -webkit-background-clip:text; background-clip:text;
+  color:transparent; -webkit-text-fill-color:transparent;
+  animation:dhFlow 6s linear infinite;
+  filter:drop-shadow(0 0 22px rgba(57,206,255,.30));
+}
+.gate-brand em{ color:var(--g-primary); -webkit-text-fill-color:var(--g-primary); }
+
+/* ── botones ────────────────────────────────────────── */
+.btn-primary,
+.gate-btn{
+  background-image:linear-gradient(100deg,#0f6cf0 0%,#39ceff 35%,#9deeff 55%,#39ceff 75%,#0f6cf0 100%);
+  background-size:260% 100%;
+  background-color:transparent;
+  animation:dhFlow 4.2s linear infinite;
+  border-color:transparent;
+  color:#02131f;
+  font-weight:700;
+  box-shadow:0 0 22px rgba(57,206,255,.35);
+}
+.btn-primary:hover:not(:disabled),
+.gate-btn:hover{ filter:brightness(1.08); }
+.btn:not(.btn-primary):hover:not(:disabled){
+  border-color:rgba(96,214,255,.55);
+  box-shadow:0 0 16px rgba(57,206,255,.18);
+}
+.chip{
+  border-color:rgba(72,196,255,.28);
+  background:rgba(8,26,48,.75);
+  color:#cfeaff;
+}
+.dropzone{ border-color:rgba(96,214,255,.34); }
+.num{ color:#59d8ff; text-shadow:0 0 14px rgba(57,206,255,.45); }
+
+/* ── pantalla de acceso ─────────────────────────────── */
+.gate{ background:transparent; }
+.gate:before{
+  background:
+    linear-gradient(180deg, rgba(3,10,22,.72), rgba(2,8,18,.92)),
+    url(/water-bg.jpg) center / cover no-repeat;
+  background-size:cover;
+  opacity:1;
+}
+.gate:after{
+  content:""; position:fixed; inset:0; pointer-events:none;
+  background:
+    radial-gradient(60% 46% at 14% 8%, rgba(56,205,255,.18), transparent 70%),
+    radial-gradient(56% 44% at 86% 88%, rgba(31,124,255,.20), transparent 70%);
+}
+.gate-wrap{ position:relative; z-index:1; }
+.gate-input:focus-visible{ border-color:#39ceff; box-shadow:0 0 0 3px rgba(57,206,255,.18); }
+.gate-link:hover{ color:#cfeaff; }
+.gate-note, .gate-kicker, .gate-lead{ color:#9fc4dc; }
+.gate-input{
+  background:rgba(6,21,43,.86);
+  border-color:rgba(72,196,255,.28);
+}
+.gate-btn{
+  background-image:linear-gradient(100deg,#0f6cf0 0%,#39ceff 38%,#9deeff 58%,#39ceff 78%,#0f6cf0 100%);
+  background-size:260% 100%;
+  animation:dhFlow 4.2s linear infinite;
+  border-color:transparent;
+  color:#02131f;
+  font-weight:700;
+  box-shadow:0 0 24px rgba(57,206,255,.35);
+}
+
+/* barra de sesión abajo */
+.gh-pie{
+  background:rgba(4,15,30,.94);
+  border-color:rgba(72,196,255,.30);
+  box-shadow:0 10px 26px rgba(0,0,0,.55), 0 0 0 1px rgba(57,206,255,.12);
+  max-width:calc(100vw - 28px);
+}
+.gh-pie b{ color:#e8f6ff; font-variant-numeric:tabular-nums; }
+.gh-pie.urgente b{ color:#ffb4b4; }
+.gh-pie .pie-swatch{
+  display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:8px;
+  background:linear-gradient(90deg,#0f6cf0,#39ceff,#9deeff);
+  box-shadow:0 0 10px rgba(57,206,255,.7);
+}
+.gh-pie button{ white-space:nowrap; flex:0 0 auto; font-size:.76rem; padding:8px 10px; }
+.gh-pie button:hover{ background:#0f2a4d; }
+.gh-pie span{ min-width:0; line-height:1.3; }
+html.gh-libre body{ padding-bottom:96px; }
+
+/* panel del dueño */
+#panel{ background:rgba(2,9,20,.88); }
+.panel-box{
+  background:linear-gradient(180deg, rgba(8,26,48,.97), rgba(4,15,30,.98));
+  border-color:rgba(72,196,255,.30);
+  box-shadow:0 24px 70px rgba(0,0,0,.65), 0 0 44px rgba(57,206,255,.14);
+}
+.panel-title{
+  background-image:linear-gradient(100deg,#ffffff,#9be6ff,#39ceff,#9be6ff,#ffffff);
+  background-size:220% 100%;
+  -webkit-background-clip:text; background-clip:text;
+  color:transparent; -webkit-text-fill-color:transparent;
+  animation:dhFlow 5s linear infinite;
+}
+.panel-new{ background:rgba(57,206,255,.08); border-color:rgba(72,196,255,.28); }
+.master{ background:rgba(2,9,20,.9); }
+.master-box{
+  background:linear-gradient(180deg, rgba(8,26,48,.97), rgba(4,15,30,.98));
+  border-color:rgba(72,196,255,.30);
+}
+
+:focus-visible{ outline-color:#39ceff; }
+::selection{ background:rgba(57,206,255,.38); color:#fff; }
+
+@media (max-width:420px){
+  .gh-pie{ font-size:.68rem; padding:6px 8px 6px 10px; gap:8px; }
+  .gh-pie button{ padding:7px 9px; font-size:.7rem; }
+}
+
+/* ── nombre DYLAN / HACK del acceso ─────────────────── */
+.gate-brand.dh-name{
+  display:flex; flex-direction:column; align-items:flex-start; gap:.02em;
+  font-size:clamp(2.6rem,7.6vw,5.2rem);
+  line-height:.94;
+  letter-spacing:0;
+  background-image:none;
+  -webkit-background-clip:border-box; background-clip:border-box;
+  color:#fff; -webkit-text-fill-color:#fff;
+  animation:none; filter:none;
+}
+.gate-brand.dh-name .dh-w{
+  display:block;
+  font-family:"site-title","Space Grotesk",sans-serif;
+  font-weight:700;
+  white-space:nowrap;
+}
+.gate-brand.dh-name .dh-w1{
+  color:#fff; -webkit-text-fill-color:#fff;
+  letter-spacing:.05em;
+  text-shadow:0 0 10px #5ce0ff, 0 0 30px #1f7cff, 0 0 70px #39ceff;
+}
+.gate-brand.dh-name .dh-w2{
+  color:#5ce0ff; -webkit-text-fill-color:#5ce0ff;
+  letter-spacing:.16em;
+  text-shadow:0 0 15px #9deeff, 0 0 50px #1f7cff, 0 0 90px #39ceff;
+}
