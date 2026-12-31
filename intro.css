@@ -1,0 +1,120 @@
+/* Intro de bienvenida · DYLAN HACK */
+#dylan-intro{
+  position:fixed; inset:0; z-index:10000;
+  background:#04070a;
+  color:#eafaf6;
+  overflow:hidden;
+  isolation:isolate;
+  font-family:"site-title","Space Grotesk",system-ui,sans-serif;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  opacity:1;
+  transition:opacity .55s ease;
+  user-select:none;
+}
+#dylan-intro.di-out{ opacity:0; pointer-events:none; }
+
+#dylan-intro .di-cv{
+  position:absolute; inset:0;
+  width:100%; height:100%;
+  display:block;
+}
+
+#dylan-intro .di-vignette{
+  position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(120% 95% at 50% 50%, transparent 38%, rgba(2,4,7,.82) 100%);
+}
+
+#dylan-intro .di-fps{
+  position:absolute; top:14px; right:18px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:.68rem; letter-spacing:.18em; text-transform:uppercase;
+  color:rgba(141,240,220,.55);
+  pointer-events:none;
+}
+#dylan-intro .di-fps b{ font-weight:600; color:#8fe6ff; }
+
+#dylan-intro .di-stage{
+  position:absolute; left:50%; top:50%;
+  width:min(94vw,1080px);
+  transform:translate(-50%,-50%) scale(1.06);
+  text-align:center;
+  pointer-events:none;
+  opacity:0;
+  filter:blur(14px);
+  transition:opacity .55s cubic-bezier(.2,.8,.2,1),
+             filter .55s cubic-bezier(.2,.8,.2,1),
+             transform .55s cubic-bezier(.2,.8,.2,1);
+}
+#dylan-intro .di-stage.di-on{
+  opacity:1;
+  filter:blur(0);
+  transform:translate(-50%,-50%) scale(1);
+}
+
+#dylan-intro .di-kicker{
+  margin:0 0 .55rem;
+  font-family:"site-body",Manrope,system-ui,sans-serif;
+  font-size:clamp(.7rem,1.6vw,.98rem);
+  font-weight:600;
+  letter-spacing:.5em; text-indent:.5em;
+  text-transform:uppercase;
+  color:#8fe6ff;
+  text-shadow:0 0 20px rgba(57,206,255,.6);
+}
+
+#dylan-intro .di-title{
+  margin:0;
+  font-weight:700;
+  line-height:.94;
+  font-size:clamp(2.3rem,11.5vw,7.2rem);
+  letter-spacing:-.015em;
+  background:linear-gradient(100deg,
+    #7fe6ff 0%, #39ceff 30%, #dff6ff 56%, #1f7cff 76%, #7fe6ff 100%);
+  background-size:200% 100%;
+  -webkit-background-clip:text; background-clip:text;
+  color:transparent;
+  animation:diFlow 2.6s linear infinite;
+  filter:drop-shadow(0 0 26px rgba(57,206,255,.4));
+}
+#dylan-intro .di-title span{ white-space:nowrap; }
+
+@keyframes diFlow{
+  from{ background-position:0% 0; }
+  to{ background-position:200% 0; }
+}
+
+#dylan-intro .di-rule{
+  width:min(58vw,420px); height:1px;
+  margin:22px auto 16px;
+  background:linear-gradient(90deg, transparent, #1f7cff, #39ceff, #9deeff, transparent);
+  box-shadow:0 0 18px rgba(57,206,255,.55);
+}
+
+#dylan-intro .di-sub{
+  margin:0;
+  font-family:"site-body",Manrope,system-ui,sans-serif;
+  font-size:clamp(.78rem,1.5vw,.98rem);
+  letter-spacing:.22em; text-indent:.22em;
+  text-transform:uppercase;
+  color:rgba(205,235,255,.7);
+}
+#dylan-intro .di-sub b{ color:#7fe0ff; font-weight:600; }
+
+#dylan-intro .di-skip{
+  position:absolute; left:50%; bottom:26px;
+  transform:translateX(-50%);
+  margin:0;
+  font-family:"site-body",Manrope,system-ui,sans-serif;
+  font-size:.72rem; letter-spacing:.24em; text-transform:uppercase;
+  color:rgba(141,240,220,.42);
+  opacity:0;
+  transition:opacity .6s ease .9s;
+  pointer-events:none;
+}
+#dylan-intro.di-skip-on .di-skip{ opacity:1; }
+
+@media (max-width:420px){
+  #dylan-intro .di-rule{ margin:16px auto 12px; }
+  #dylan-intro .di-fps{ top:10px; right:12px; font-size:.6rem; }
+}
