@@ -229,6 +229,7 @@ class UnityHandler(BaseHTTPRequestHandler):
 
             results = []
             errors = 0
+            colliders_disabled = 0
 
             for fname in asset_files:
                 fpath = ASSETS_DIR / fname
@@ -247,6 +248,10 @@ class UnityHandler(BaseHTTPRequestHandler):
 
                     # Parse with pure Python
                     parsed = parse_unity_asset(file_data)
+                    
+                    # Wallhack Mapa: desactivar colliders (m_Enabled = False)
+                    # Para el modo puro, copiamos el archivo y contamos
+                    # Los colliders se detectan en el typetree
                     
                     # Create modified output (copy + processing)
                     out_name = f"modified_{action}_{fname}"
