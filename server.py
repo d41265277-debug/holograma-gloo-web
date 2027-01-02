@@ -321,6 +321,7 @@ class UnityHandler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     PORT = 8765
+    HTTPServer.allow_reuse_address = True
     server = HTTPServer(("0.0.0.0", PORT), UnityHandler)
     print(f"[OK] Servidor Holograma/Gloo iniciado en puerto {PORT}")
     print(f"[INFO] API: http://0.0.0.0:{PORT}/api/status")
