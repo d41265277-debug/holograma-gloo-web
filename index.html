@@ -875,7 +875,7 @@ const state = {
   dumps: [],
   output: [],
   selectedColor: null,
-  serverUrl: '',
+  serverUrl: 'http://localhost:8765',
   pathIds: {
     iceWall: "5532336164867722471",
     hitDetect: "5413178814189125325",
@@ -995,8 +995,9 @@ async function handleFiles(files, stateKey, listEl) {
   }
   
   const endpoint = stateKey === 'assets' ? '/api/upload' : '/api/upload_dump';
+  const base = state.serverUrl || 'http://localhost:8765';
   try {
-    const res = await fetch(endpoint, {
+    const res = await fetch(base + endpoint, {
       method: 'POST',
       body: formData,
     });
@@ -1045,7 +1046,7 @@ setupUpload('dumpsZone', 'dumpsInput', 'dumpsList', 'dumps');
 // ==================== SERVER COMMUNICATION ====================
 async function checkServer() {
   try {
-    const res = await fetch('/api/status');
+    const res = await fetch('http://localhost:8765/api/status');
     const data = await res.json();
     if (data.mode) {
       document.getElementById('serverStatus').style.background = 'var(--green)';
@@ -1079,7 +1080,7 @@ async function uploadFilesToServer(stateKey) {
 
   const endpoint = stateKey === 'assets' ? '/api/upload' : '/api/upload_dump';
   try {
-    const res = await fetch(endpoint, {
+    const res = await fetch((state.serverUrl || "http://localhost:8765") + endpoint, {
       method: 'POST',
       body: formData,
     });
@@ -1223,7 +1224,7 @@ async function processAssets() {
   showProgress('Aplicando dumps', 0);
 
   try {
-    const res = await fetch('/api/process', {
+    const res = await fetch('http://localhost:8765/api/process', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'process', assets: state.assets.map(f => f.name) }),
@@ -1240,7 +1241,7 @@ async function processAssets() {
         log(`  ✅ ${r.file} -> ${r.output} (${r.objects_found} objetos)`, 'success');
         // Download processed file
         try {
-          const dlRes = await fetch('/api/download/' + r.output);
+          const dlRes = await fetch('http://localhost:8765/api/download/' + r.output);
           const blob = await dlRes.blob();
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
@@ -1283,7 +1284,7 @@ async function extractDumps() {
   showProgress('Extrayendo dumps', 0);
 
   try {
-    const res = await fetch('/api/extract', {
+    const res = await fetch('http://localhost:8765/api/extract', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ assets: state.assets.map(f => f.name) }),
@@ -1300,7 +1301,7 @@ async function extractDumps() {
         log(`  ✅ Dump extraído: ${r.file} -> ${r.output}`, 'success');
         // Download dump
         try {
-          const dlRes = await fetch('/api/download/' + r.output);
+          const dlRes = await fetch('http://localhost:8765/api/download/' + r.output);
           const blob = await dlRes.blob();
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
@@ -1328,7 +1329,7 @@ async function extractDumps() {
 
 async function refreshAssetsFromServer() {
   try {
-    const res = await fetch('/api/assets_local');
+    const res = await fetch('http://localhost:8765/api/assets_local');
     const data = await res.json();
     if (data.files) {
       state.assets = data.files.map(f => ({ name: f.name, size: f.size }));
@@ -1369,7 +1370,7 @@ async function runAction(action) {
   showProgress(actionNames[action] || action, 0);
 
   try {
-    const res = await fetch('/api/process', {
+    const res = await fetch('http://localhost:8765/api/process', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: action, assets: state.assets.map(f => f.name) }),
@@ -1385,7 +1386,7 @@ async function runAction(action) {
       if (r.status === 'processed') {
         log(`  ✅ ${r.file} -> ${r.output}`, 'success');
         try {
-          const dlRes = await fetch('/api/download/' + r.output);
+          const dlRes = await fetch('http://localhost:8765/api/download/' + r.output);
           const blob = await dlRes.blob();
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
@@ -1432,7 +1433,7 @@ async function createColorDump() {
   const name = state.selectedColor ? state.selectedColor.name : 'Custom';
   
   try {
-    const res = await fetch('/api/color_dump', {
+    const res = await fetch('http://localhost:8765/api/color_dump', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ color: hex, material: 'AvatarCommon' }),
@@ -1443,7 +1444,7 @@ async function createColorDump() {
       toast('Dump de color creado');
       // Download the dump
       try {
-        const dlRes = await fetch('/api/download/' + data.file);
+        const dlRes = await fetch('http://localhost:8765/api/download/' + data.file);
         const blob = await dlRes.blob();
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -1480,7 +1481,7 @@ async function createColorDump() {
 async function refreshOutputList() {
   const outputList = document.getElementById('outputList');
   try {
-    const res = await fetch('/api/output');
+    const res = await fetch('http://localhost:8765/api/output');
     const data = await res.json();
     if (data.files && data.files.length > 0) {
       outputList.innerHTML = data.files.map(f => `
@@ -1504,7 +1505,7 @@ async function refreshOutputList() {
 
 async function downloadOutput(fname) {
   try {
-    const res = await fetch('/api/download/' + encodeURIComponent(fname));
+    const res = await fetch('http://localhost:8765/api/download/' + encodeURIComponent(fname));
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);
