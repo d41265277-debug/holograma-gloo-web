@@ -13,12 +13,12 @@
   --surface: #14141f;
   --surface-2: #1a1a28;
   --border: #2a2a3a;
-  --accent: #ff2350;
-  --accent2: #2882ff;
-  --accent3: #b400ff;
+  --accent: #39ff14;
+  --accent2: #00ff88;
+  --accent3: #00f5ff;
   --accent4: #39ff14;
   --accent5: #fff500;
-  --accent6: #ff00d2;
+  --accent6: #00ff88;
   --cyan: #00f5ff;
   --green: #39ff14;
   --yellow: #fff500;
@@ -753,6 +753,13 @@ footer {
         <div class="menu-desc">Wallhack + Armas en iOS (escalas personalizadas)</div>
       </div>
     </div>
+    <div class="menu-item" data-action="wallhackMapa">
+      <span class="menu-num">15</span>
+      <div class="menu-content">
+        <div class="menu-title">Wallhack Mapa (Universal - Colliders Off)</div>
+        <div class="menu-desc">Desactiva TODOS los colliders del bundle de mapa. Paredes se ven pero balas y jugador atraviesan.</div>
+      </div>
+    </div>
   </div>
 
   <div class="section-header">
@@ -1205,6 +1212,11 @@ function getActionContent(action) {
       <p style="margin-bottom:1rem;">Assets cargados: <b style="color:var(--cyan)">${state.assets.length}</b></p>
       <button class="btn btn-primary" onclick="runAction('ios')" style="width:100%">Ejecutar</button>
     `,
+    wallhackMapa: `
+      <p style="color:var(--muted);margin-bottom:1rem;">Wallhack Mapa: Desactiva TODOS los colliders del bundle de mapa. Las paredes se siguen viendo pero balas y jugador las atraviesan.</p>
+      <p style="margin-bottom:1rem;">Assets cargados: <b style="color:var(--cyan)">${state.assets.length}</b></p>
+      <button class="btn btn-primary" onclick="runAction('wallhackMapa')" style="width:100%">Ejecutar</button>
+    `,
   };
   return descriptions[action] || '<p>Acción no implementada.</p>';
 }
@@ -1361,6 +1373,7 @@ async function runAction(action) {
     antAvatar: 'Ant Avatar',
     glooHack: 'Gloo Hack',
     wallhack: 'Wallhack Gloo',
+    wallhackMapa: 'Wallhack Mapa',
     armas: 'Armas Grandes + Holograma',
     fileinfo: 'File Info / Shaders',
     ios: 'IOS FF Modder',
