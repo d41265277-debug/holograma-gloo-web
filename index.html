@@ -875,7 +875,7 @@ const state = {
   dumps: [],
   output: [],
   selectedColor: null,
-  serverUrl: 'http://localhost:8765',
+  serverUrl: '',
   pathIds: {
     iceWall: "5532336164867722471",
     hitDetect: "5413178814189125325",
@@ -987,22 +987,29 @@ function setupUpload(zoneId, inputId, listId, stateKey) {
   });
 }
 
-function handleFiles(files, stateKey, listEl) {
+async function handleFiles(files, stateKey, listEl) {
+  // Upload files to server (local, fast)
+  const formData = new FormData();
   for (const file of files) {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const entry = {
-        name: file.name,
-        size: file.size,
-        type: file.type,
-        data: e.target.result,
-        lastModified: file.lastModified,
-      };
-      state[stateKey].push(entry);
+    formData.append('files', file, file.name);
+  }
+  
+  const endpoint = stateKey === 'assets' ? '/api/upload' : '/api/upload_dump';
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      body: formData,
+    });
+    const data = await res.json();
+    if (data.uploaded) {
+      for (const f of data.uploaded) {
+        state[stateKey].push({ name: f.name, size: f.size });
+        log(`[+] ${f.name} (${formatSize(f.size)}) subido al servidor`, 'success');
+      }
       renderFileList(stateKey, listEl);
-      log(`[+] Archivo agregado: ${file.name} (${formatSize(file.size)})`, 'success');
-    };
-    reader.readAsArrayBuffer(file);
+    }
+  } catch(e) {
+    log('[ERROR] Error al subir: ' + e.message, 'error');
   }
 }
 
@@ -1038,7 +1045,7 @@ setupUpload('dumpsZone', 'dumpsInput', 'dumpsList', 'dumps');
 // ==================== SERVER COMMUNICATION ====================
 async function checkServer() {
   try {
-    const res = await fetch(state.serverUrl + '/api/status');
+    const res = await fetch('/api/status');
     const data = await res.json();
     if (data.mode) {
       document.getElementById('serverStatus').style.background = 'var(--green)';
@@ -1046,6 +1053,9 @@ async function checkServer() {
       document.getElementById('serverStatusText').textContent = 'Servidor ACTIVO';
       document.getElementById('serverBanner').style.display = 'block';
       log('[OK] Servidor Python conectado - Procesamiento real activo', 'success');
+      // Auto-refresh assets from server
+      await refreshAssetsFromServer();
+      await refreshOutputList();
       return true;
     }
   } catch(e) {
@@ -1069,7 +1079,7 @@ async function uploadFilesToServer(stateKey) {
 
   const endpoint = stateKey === 'assets' ? '/api/upload' : '/api/upload_dump';
   try {
-    const res = await fetch(state.serverUrl + endpoint, {
+    const res = await fetch(endpoint, {
       method: 'POST',
       body: formData,
     });
@@ -1206,15 +1216,14 @@ async function processAssets() {
     return;
   }
 
-  log(`[INFO] Subiendo ${state.assets.length} asset(s) al servidor...`, 'info');
-  const uploaded = await uploadFilesToServer('assets');
-  if (!uploaded) return;
+  // Refresh asset list from server
+  await refreshAssetsFromServer();
 
   log(`[INFO] Procesando ${state.assets.length} asset(s)...`, 'info');
   showProgress('Aplicando dumps', 0);
 
   try {
-    const res = await fetch(state.serverUrl + '/api/process', {
+    const res = await fetch('/api/process', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'process', assets: state.assets.map(f => f.name) }),
@@ -1231,7 +1240,7 @@ async function processAssets() {
         log(`  ✅ ${r.file} -> ${r.output} (${r.objects_found} objetos)`, 'success');
         // Download processed file
         try {
-          const dlRes = await fetch(state.serverUrl + '/api/download/' + r.output);
+          const dlRes = await fetch('/api/download/' + r.output);
           const blob = await dlRes.blob();
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
@@ -1274,7 +1283,7 @@ async function extractDumps() {
   showProgress('Extrayendo dumps', 0);
 
   try {
-    const res = await fetch(state.serverUrl + '/api/extract', {
+    const res = await fetch('/api/extract', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ assets: state.assets.map(f => f.name) }),
@@ -1291,7 +1300,7 @@ async function extractDumps() {
         log(`  ✅ Dump extraído: ${r.file} -> ${r.output}`, 'success');
         // Download dump
         try {
-          const dlRes = await fetch(state.serverUrl + '/api/download/' + r.output);
+          const dlRes = await fetch('/api/download/' + r.output);
           const blob = await dlRes.blob();
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
@@ -1317,6 +1326,19 @@ async function extractDumps() {
   }
 }
 
+async function refreshAssetsFromServer() {
+  try {
+    const res = await fetch('/api/assets_local');
+    const data = await res.json();
+    if (data.files) {
+      state.assets = data.files.map(f => ({ name: f.name, size: f.size }));
+      renderFileList('assets', document.getElementById('assetsList'));
+    }
+  } catch(e) {
+    log('[WARN] No se pudo obtener la lista de assets del servidor', 'warn');
+  }
+}
+
 async function runAction(action) {
   if (state.assets.length === 0) {
     log('[ERROR] No hay assets cargados.', 'error');
@@ -1327,6 +1349,9 @@ async function runAction(action) {
   closePanel('actionPanel');
   log(`[INFO] Ejecutando: ${action}`, 'info');
   showProgress(action, 0);
+
+  const uploaded = await uploadFilesToServer('assets');
+  if (!uploaded) return;
 
   const actionNames = {
     hologram: 'Crear holograma personaje I',
@@ -1340,14 +1365,11 @@ async function runAction(action) {
     ios: 'IOS FF Modder',
   };
 
-  const uploaded = await uploadFilesToServer('assets');
-  if (!uploaded) return;
-
   log(`[INFO] Procesando ${state.assets.length} asset(s)...`, 'info');
   showProgress(actionNames[action] || action, 0);
 
   try {
-    const res = await fetch(state.serverUrl + '/api/process', {
+    const res = await fetch('/api/process', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: action, assets: state.assets.map(f => f.name) }),
@@ -1363,7 +1385,7 @@ async function runAction(action) {
       if (r.status === 'processed') {
         log(`  ✅ ${r.file} -> ${r.output}`, 'success');
         try {
-          const dlRes = await fetch(state.serverUrl + '/api/download/' + r.output);
+          const dlRes = await fetch('/api/download/' + r.output);
           const blob = await dlRes.blob();
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
@@ -1410,7 +1432,7 @@ async function createColorDump() {
   const name = state.selectedColor ? state.selectedColor.name : 'Custom';
   
   try {
-    const res = await fetch(state.serverUrl + '/api/color_dump', {
+    const res = await fetch('/api/color_dump', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ color: hex, material: 'AvatarCommon' }),
@@ -1421,7 +1443,7 @@ async function createColorDump() {
       toast('Dump de color creado');
       // Download the dump
       try {
-        const dlRes = await fetch(state.serverUrl + '/api/download/' + data.file);
+        const dlRes = await fetch('/api/download/' + data.file);
         const blob = await dlRes.blob();
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -1458,7 +1480,7 @@ async function createColorDump() {
 async function refreshOutputList() {
   const outputList = document.getElementById('outputList');
   try {
-    const res = await fetch(state.serverUrl + '/api/output');
+    const res = await fetch('/api/output');
     const data = await res.json();
     if (data.files && data.files.length > 0) {
       outputList.innerHTML = data.files.map(f => `
@@ -1482,7 +1504,7 @@ async function refreshOutputList() {
 
 async function downloadOutput(fname) {
   try {
-    const res = await fetch(state.serverUrl + '/api/download/' + encodeURIComponent(fname));
+    const res = await fetch('/api/download/' + encodeURIComponent(fname));
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);
