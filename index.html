@@ -786,6 +786,9 @@ footer {
   </div>
 
   <div class="tab-content" id="tab-output">
+    <div style="margin-bottom:1rem;">
+      <button class="btn btn-secondary btn-sm" onclick="refreshOutputList()">Actualizar lista</button>
+    </div>
     <div class="file-list" id="outputList">
       <div style="color:var(--muted);text-align:center;padding:1rem;">No hay archivos generados aún</div>
     </div>
@@ -950,6 +953,10 @@ document.querySelectorAll('.tab').forEach(tab => {
     container.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
     const target = container.querySelector(`#tab-${tabName}`) || container.querySelector(`#${tabName}`);
     if (target) target.classList.add('active');
+    // Auto-refresh output list
+    if (tabName === 'output') {
+      refreshOutputList();
+    }
   });
 });
 
@@ -1448,6 +1455,50 @@ async function createColorDump() {
 }
 
 // ==================== PATHS ====================
+async function refreshOutputList() {
+  const outputList = document.getElementById('outputList');
+  try {
+    const res = await fetch(state.serverUrl + '/api/output');
+    const data = await res.json();
+    if (data.files && data.files.length > 0) {
+      outputList.innerHTML = data.files.map(f => `
+        <div class="file-item">
+          <span class="file-icon">📁</span>
+          <span class="file-name">${f.name}</span>
+          <span class="file-size">${formatSize(f.size)}</span>
+          <button class="btn btn-primary btn-sm" onclick="downloadOutput('${f.name}')">⬇ Descargar</button>
+        </div>
+      `).join('');
+      log(`[OK] ${data.files.length} archivo(s) en el servidor`, 'success');
+    } else {
+      outputList.innerHTML = '<div style="color:var(--muted);text-align:center;padding:1rem;">No hay archivos generados aún</div>';
+      log('[INFO] No hay archivos generados', 'info');
+    }
+  } catch(e) {
+    outputList.innerHTML = '<div style="color:var(--red);text-align:center;padding:1rem;">Error al conectar con el servidor</div>';
+    log('[ERROR] No se pudo obtener la lista de archivos: ' + e.message, 'error');
+  }
+}
+
+async function downloadOutput(fname) {
+  try {
+    const res = await fetch(state.serverUrl + '/api/download/' + encodeURIComponent(fname));
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fname;
+    a.click();
+    URL.revokeObjectURL(url);
+    log(`[OK] Descargado: ${fname}`, 'success');
+    toast('Descargado: ' + fname);
+  } catch(e) {
+    log('[ERROR] Error al descargar: ' + e.message, 'error');
+    toast('Error al descargar', true);
+  }
+}
+
 function showPaths() {
   const paths = {
     'Base': '/Holograma_Gloo_Local',
